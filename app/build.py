@@ -7,7 +7,7 @@ Run:  python3 app/build.py
 import pathlib, re
 
 ROOT = pathlib.Path(__file__).parent
-ORDER = ['store', 'schedule', 'app']
+ORDER = ['config', 'store', 'records', 'drive', 'sync', 'local', 'summary', 'ai', 'app']
 
 def module(name):
     src = (ROOT / 'js' / f'{name}.js').read_text(encoding='utf-8')
@@ -17,6 +17,7 @@ def module(name):
     src = re.sub(r"^import\s*\{([^}]*)\}\s*from\s*'([^']+)';", imp, src, flags=re.M)
     exported = re.findall(r'^export\s+(?:async\s+)?(?:function|const|let|class)\s+(\w+)', src, flags=re.M)
     src = re.sub(r'^export\s+', '', src, flags=re.M)
+    src = src.replace("import('./secret.js')", 'Promise.reject()')   # the private key file stays out of the bundle
     return f'const __{name} = (() => {{\n{src}\nreturn {{{", ".join(exported)}}};\n}})();\n'
 
 html = (ROOT / 'index.html').read_text(encoding='utf-8')
@@ -25,6 +26,8 @@ miu = (ROOT / 'js' / 'miu-pixel.js').read_text(encoding='utf-8')
 bundle = ''.join(module(n) for n in ORDER).replace('</script', '<\\/script')
 
 html = html.replace('<link rel="stylesheet" href="css/app.css">', f'<style>\n{css}\n</style>')
+# the installable-app bits mean nothing in a double-clicked file
+html = html.replace('<link rel="manifest" href="manifest.webmanifest">\n', '').replace('<link rel="icon" href="icons/icon-192.png">\n', '')
 html = html.replace('<script src="js/miu-pixel.js"></script>', '<script>\n' + miu.replace('</script', '<\\/script') + '\n</script>')
 html = html.replace('<script type="module" src="js/app.js"></script>', f'<script>\n{bundle}</script>')
 assert 'src="js/' not in html and 'href="css/' not in html

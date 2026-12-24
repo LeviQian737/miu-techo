@@ -4,96 +4,137 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Miu 手帳</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#EFF0EA">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600&family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css">
 <link rel="stylesheet" href="css/app.css">
 <script src="js/miu-pixel.js"></script>
 </head>
 <body>
-<div class="app" id="app">
+<div class="app" id="app" data-view="day" data-timer="idle">
   <header>
-    <button class="nav" id="prevDay" aria-label="前一天"><svg class="i"><use href="#i-left"/></svg></button>
-    <span class="date" id="date"></span><span class="dow" id="dow"></span>
-    <button class="nav" id="nextDay" aria-label="后一天"><svg class="i"><use href="#i-right"/></svg></button>
+    <button class="nav" id="prevDay" aria-label="往前"><svg class="i"><use href="#i-left"/></svg></button>
+    <div class="noren" id="noren"><span class="np m"></span><span class="np d"></span><span class="np w"></span></div>
+    <button class="nav" id="nextDay" aria-label="往后"><svg class="i"><use href="#i-right"/></svg></button>
     <button class="today-btn" id="todayBtn" aria-label="回到今天"><svg class="i"><use href="#i-sun"/></svg></button>
     <span class="sp"></span>
-    <div class="theme" id="theme">
-      <button class="theme-btn" id="themeBtn" aria-label="切换风格"><span class="sw"></span></button>
-      <div class="theme-pop" role="menu">
-        <button class="opt grid on" aria-label="方眼手帐"></button>
-        <span class="opt locked" aria-label="即将推出"><svg class="i"><use href="#i-lock"/></svg></span>
-        <span class="opt locked" aria-label="即将推出"><svg class="i"><use href="#i-lock"/></svg></span>
-      </div>
-    </div>
+    <button class="hbtn cloud-btn disk-btn" id="disk" hidden data-s="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path class="cl" d="M4.5 7.5V17a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-7.5A1.5 1.5 0 0 0 18 8h-6.6L9.6 6H6a1.5 1.5 0 0 0-1.5 1.5z"/>
+      <path class="b b-ok" d="M9.6 13.4l1.7 1.7 3.3-3.5"/>
+      <path class="b b-up" d="M12 15.8v-4.6M10 13l2 2 2-2"/>
+      <g class="b b-busy" fill="currentColor" stroke="none"><circle cx="9.3" cy="13.6" r="1"/><circle cx="12" cy="13.6" r="1"/><circle cx="14.7" cy="13.6" r="1"/></g>
+      <path class="b b-err" d="M12 11v2.6M12 15.8v.1"/>
+    </svg></button>
+    <button class="hbtn cloud-btn" id="cloud" hidden data-s="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path class="cl" d="M7 18.5h10.2a3.8 3.8 0 0 0 .5-7.57A5.6 5.6 0 0 0 6.9 9.6 4.5 4.5 0 0 0 7 18.5z"/>
+      <path class="b b-ok" d="M9.6 14.2l1.7 1.7 3.3-3.5"/>
+      <path class="b b-up" d="M12 16.6v-4.8M10 13.6l2-2 2 2"/>
+      <g class="b b-busy" fill="currentColor" stroke="none"><circle cx="9.3" cy="14.4" r="1"/><circle cx="12" cy="14.4" r="1"/><circle cx="14.7" cy="14.4" r="1"/></g>
+      <path class="b b-err" d="M12 11.6v2.6M12 16.4v.1"/>
+    </svg></button>
   </header>
 
   <aside class="left">
-    <div class="rack zone" data-zone="rack" id="rack"></div>
-    <div class="pile zone" data-zone="pile" id="pile"></div>
+    <div class="rack" id="rack"></div>
+    <div class="pile" id="pile"></div>
+    <div class="picker" id="picker"></div>
   </aside>
 
-  <main class="center" id="center">
-    <div class="lanes-head">
-      <span class="lh-plan" title="计划"><svg class="i"><use href="#i-plan"/></svg></span>
-      <span class="lh-act" title="实际"><svg class="i"><use href="#i-clock"/></svg></span>
-    </div>
-    <div class="tl-wrap">
-      <div class="tl zone" id="tl" data-zone="tl">
-        <div class="lane-plan" id="plan"></div>
-        <div class="lane-act" id="act"></div>
-        <div class="ins" id="ins"><span></span></div>
-      </div>
-    </div>
-  </main>
+  <div class="center-col">
+    <main class="center" id="dayView">
+      <div class="top1" id="top1"><button class="maru" id="top1Done" aria-label="做到了" aria-pressed="false"></button><input id="top1Text" maxlength="40" autocomplete="off" aria-label="这一天最重要的一件事" placeholder="最重要的一件事"></div>
+      <div class="tl-wrap"><div class="tl zone" id="tl" data-zone="tl"><div class="lane" id="lane"></div><div class="memo" id="memo" hidden><svg class="i"><use href="#i-pen"/></svg><input id="memoText" maxlength="60" autocomplete="off" aria-label="这段时间的一句话备注"></div><div class="ins" id="ins"><span></span></div></div></div></main>
+    <main class="center" id="weekView"></main>
+    <section class="sum-page" id="sumPage"></section>
+    <nav class="tabs" role="tablist" aria-label="切换页面">
+      <button class="tab" role="tab" data-view="day" aria-label="日视图">日</button>
+      <button class="tab" role="tab" data-view="week" aria-label="周视图">周</button>
+      <button class="tab" role="tab" data-view="sum" aria-label="总结">总</button>
+    </nav>
+  </div>
 
   <aside class="right">
-    <div class="window">
-      <svg class="ring" viewBox="0 0 260 260"><circle class="track" cx="130" cy="130" r="124"/><circle class="prog" id="prog" cx="130" cy="130" r="124"/></svg>
-      <div class="stage"><div id="miuHost"></div></div>
+    <div class="window" id="window">
+      <svg class="ring" viewBox="0 0 260 260"><circle class="frame" cx="130" cy="130" r="124"/><circle class="prog" id="prog" cx="130" cy="130" r="124"/></svg>
+      <div class="stage" id="stage">
+        <img class="photo" id="photo" alt="" hidden>
+        <svg class="scene" viewBox="0 0 220 220" aria-hidden="true">
+          <defs>
+            <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D3E0DF"/><stop offset="1" stop-color="#F3F3EC"/></linearGradient>
+            <linearGradient id="gMist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F3EC" stop-opacity="0"/><stop offset="1" stop-color="#F3F3EC" stop-opacity=".95"/></linearGradient>
+            <linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C6E0DB"/><stop offset="1" stop-color="#A2CCC5"/></linearGradient>
+          </defs>
+          <rect width="220" height="132" fill="url(#gSky)"/>
+          <path d="M-6 98 L34 58 L52 72 L92 36 L128 70 L150 60 L196 92 L226 84 V128 H-6Z" fill="#C3D1D2"/>
+          <rect y="64" width="220" height="36" fill="url(#gMist)"/>
+          <path d="M-6 110 C22 88 46 86 72 96 C100 106 120 82 152 86 C182 90 200 100 226 92 V132 H-6Z" fill="#9FB6AF"/>
+          <rect y="94" width="220" height="22" fill="url(#gMist)" opacity=".75"/>
+          <g id="trees"></g>
+          <rect y="124" width="220" height="50" fill="url(#gWater)"/>
+          <g id="rocks"></g>
+          <g class="steam" style="filter:blur(.7px)"><path d="M34 150c-5-7 5-12 0-19s5-12 0-19"/><path d="M182 146c-5-7 5-12 0-19s5-12 0-19"/><path d="M204 154c-4-6 4-10 0-16s4-10 0-16"/></g>
+          <rect y="173" width="220" height="47" fill="#DCC59E"/><rect y="173" width="220" height="2.5" fill="#BEA277"/>
+          <path d="M38 176V220M94 176V220M150 176V220M206 176V220" stroke="#C9AF83" stroke-width="1"/>
+        </svg>
+        <div id="miuHost"></div>
+        <svg class="scene front" viewBox="0 0 220 220" aria-hidden="true">
+          <rect y="134" width="220" height="39" fill="#B3D6D0"/>
+          <ellipse cx="108" cy="135" rx="46" ry="4" fill="none" stroke="#F1F8F5" stroke-width="1.6"/>
+          <ellipse cx="108" cy="137" rx="64" ry="7" fill="none" stroke="#F1F8F5" stroke-width="1.2" opacity=".55"/>
+          <g class="steam" style="filter:blur(.7px)"><path d="M62 150c-5-7 5-12 0-19s5-12 0-19"/><path d="M156 152c-5-7 5-12 0-19s5-12 0-19"/></g>
+        </svg>
+      </div>
+      <button class="restore" id="restore" aria-label="换回原来的背景"><svg class="i"><use href="#i-undo"/></svg></button>
+      <button class="fbtn f-in" id="zoomIn" aria-label="放大"><svg class="i"><use href="#i-plus"/></svg></button>
+      <button class="fbtn f-out" id="zoomOut" aria-label="缩小"><svg class="i"><use href="#i-minus"/></svg></button>
+      <button class="fbtn f-pick" id="framePick" aria-label="换一张照片"><svg class="i"><use href="#i-image"/></svg></button>
+      <button class="fbtn f-ok" id="frameOk" aria-label="就这样"><svg class="i"><use href="#i-check"/></svg></button>
     </div>
-    <div class="modes" id="modes" role="radiogroup">
-      <button data-mode="stopwatch" role="radio" aria-label="自由计时"><svg class="i"><use href="#i-clock"/></svg></button>
-      <button data-mode="pomodoro" role="radio" aria-label="番茄钟"><svg class="i"><use href="#i-tomato"/></svg></button>
+    <input type="file" id="pick" accept="image/*" hidden>
+    <div class="run">
+      <div class="timer" id="timer">00:00</div>
+      <button class="stop" id="stop" aria-label="结束"><svg class="i"><use href="#i-stop"/></svg></button>
+      <span class="strip" id="target"></span>
     </div>
-    <div class="timer" id="timer">00:00</div>
-    <div class="ctrls">
-      <button class="go" id="go" aria-label="开始"><svg class="i"><use href="#i-play"/></svg></button>
-      <button id="stop" aria-label="停止" disabled><svg class="i"><use href="#i-stop"/></svg></button>
-    </div>
-    <div class="target" id="target"></div>
     <div class="today">
-      <div class="sum" id="sum" title="今天记录的时间"></div>
-      <div class="tallybig" id="tallyBig" title="今天的番茄"></div>
-      <div class="stamps" id="stamps" title="今天完成"></div>
+      <div class="sum" aria-label="这一天记录的时间"><svg class="i"><use href="#i-clock"/></svg><span id="todaySum"></span></div>
+      <div class="stamps" id="stamps" aria-label="这一天做完的"></div>
     </div>
+    <div class="ai" id="ai"><p class="say" id="aiSay" hidden></p><form id="aiForm"><input id="aiAsk" aria-label="问 Miu（只根据你的记录回答）" maxlength="120" autocomplete="off"><button class="spark" id="aiGo" aria-label="让 Miu 回答"><svg class="i"><use href="#i-spark"/></svg></button></form></div>
   </aside>
 </div>
 
 <div class="trash zone" data-zone="trash" aria-label="删除"><svg class="i"><use href="#i-trash"/></svg></div>
 <div class="pop" id="pop" hidden></div>
+<div class="tip" id="tip"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.6" result="h"/><feComposite in="SourceGraphic" in2="h" operator="in"/></filter>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5 L18.5 12 L8 18.5Z" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 15 V22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 4 H17 L15.5 9 L19 13.5 H5 L8.5 9Z" fill="currentColor" stroke="#2B2B33" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.5 L10 17 L18.5 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-stamp" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20.5" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" stroke-width="1"/><ellipse cx="24" cy="29" rx="7.5" ry="6" fill="currentColor"/><ellipse cx="15.5" cy="21" rx="3" ry="3.8" fill="currentColor"/><ellipse cx="20.5" cy="15.5" rx="3" ry="3.8" fill="currentColor"/><ellipse cx="27.5" cy="15.5" rx="3" ry="3.8" fill="currentColor"/><ellipse cx="32.5" cy="21" rx="3" ry="3.8" fill="currentColor"/></symbol>
-  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4.5 19.5 L5.5 15 L15.5 5 L19 8.5 L9 18.5Z M13.5 7 L17 10.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
-  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7 H19.5 M9.5 7 V4.5 H14.5 V7 M6.5 7 L7.5 20 H16.5 L17.5 7 M10 11 V16.5 M14 11 V16.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19 15.5 A8 8 0 1 1 10.5 4 A6.5 6.5 0 0 0 19 15.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-  <symbol id="i-squeeze" viewBox="0 0 24 24"><path d="M12 2.5 V8 M9 5.5 L12 8 L15 5.5 M12 21.5 V16 M9 18.5 L12 16 L15 18.5 M5 10.5 H19 M5 13.5 H19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12 H18 M13 7 L18 12 L13 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 11 V8.5 a3 3 0 0 1 6 0 V11" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
-  <symbol id="i-nap" viewBox="0 0 34 20"><path d="M3 18 C2 11 7 8 13 8 L12 3 L16.5 6.5 C19 6.3 21 6.3 23 6.8 L26.5 3 L26.5 8.5 C30 10 32 13 31 18Z" fill="currentColor" opacity=".55"/><path d="M17 12.5 Q19 14 21 12.5 M24 12.5 Q26 14 28 12.5" fill="none" stroke="#F7F8F5" stroke-width="1.3" stroke-linecap="round"/></symbol>
-  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 9 V13 L14.5 15 M10 3 H14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-tomato" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 6.5 V3.5 M8.5 7 L12 8.5 L15.5 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-plan" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="11" width="11" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="17" width="14" height="3" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4.5 19.5 L5.5 15 L15.5 5 L19 8.5 L9 18.5Z M13.5 7 L17 10.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7 H19.5 M9.5 7 V4.5 H14.5 V7 M6.5 7 L7.5 20 H16.5 L17.5 7 M10 11 V16.5 M14 11 V16.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 11 V8.5 a3 3 0 0 1 6 0 V11" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 9 V13 L14.5 15 M10 3 H14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 L4 9 L8 13 M4 9 H14 a5.5 5.5 0 0 1 0 11 H9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-maru" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M4.5 5.5 H12 L19.5 13 L13 19.5 L5.5 12 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8.6" cy="9" r="1.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.5 16 L9.5 11 L13 14.5 L15.5 12 L19.5 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="15.5" cy="9" r="1.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 10 H20 M4 14.5 H20 M10 5 V19" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21c-3.6 0-6-2.4-6-5.6 0-3.6 3-5.4 3.6-9.4 2.4 1.6 3.4 3.8 3.4 5.6 .8-.6 1.4-1.8 1.4-3 2.2 1.8 3.6 4.2 3.6 6.8 0 3.2-2.4 5.6-6 5.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3 L13.8 10.2 L21 12 L13.8 13.8 L12 21 L10.2 13.8 L3 12 L10.2 10.2Z" fill="currentColor" stroke="none"/></symbol>
 </svg>
 <script type="module" src="js/app.js"></script>
 </body>
