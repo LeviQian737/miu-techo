@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miu 手帳 · 三种森系设计稿</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/mini.css">
+<style>
+html,body{height:auto;overflow:auto}
+body{background:#e8e9e0;color:#34483d;font:14px/1.55 "PingFang SC",sans-serif}
+main{max-width:1220px;padding:36px 44px;margin:auto}
+.intro,.label,.mode,.names,.samples,.notebook,.headrow,.footer{display:flex;align-items:center}
+.intro{justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+h1,h2,p{margin:0}h1,h2,.motto,.daynum,.big,.title{font-family:"Songti SC",var(--print);font-weight:600}
+h1{letter-spacing:.05em;font-size:26px;line-height:1.35}h2{font-size:20px;letter-spacing:.055em}
+.motto{color:#6b786d;font-size:13px;margin-top:5px;letter-spacing:.045em;font-weight:400}
+.mode{gap:3px;padding:3px;background:#d9ddd3;border-radius:10px}
+.mode button,.names button{padding:7px 16px;border-radius:8px;white-space:nowrap}
+.mode [aria-pressed=true],.names [aria-pressed=true]{background:#fffdf5;box-shadow:0 1px 4px #23332317}
+.samples{gap:26px;align-items:stretch}
+figure{margin:0;min-width:0;flex:1;display:flex;flex-direction:column}
+.label{gap:10px;margin-bottom:13px}
+.label span{font:italic 22px Georgia;color:#788977}
+.mini-card{width:100%;height:auto;flex:1;border-radius:18px;overflow:hidden;box-shadow:0 12px 24px -12px #36473538,0 1px 2px #65766520}
+.mini-body{padding-top:16px;padding-bottom:14px;gap:11px}
+.mini-foot{padding-top:13px}
+.footer{justify-content:space-between;margin-top:15px;gap:6px}
+.footer i{height:17px;width:17px;border-radius:50%;box-shadow:inset 0 0 0 1px #242a2510}
+.footer a{margin-left:auto;color:inherit;text-decoration:none;font-size:13px;border-bottom:1px solid #98a298}
+#wide{margin-top:42px;border-top:1px solid #c3c9bd;padding:26px 0}
+.names{flex-wrap:wrap;gap:6px}
+.names button{padding:6px 13px}
+.notebook{height:555px;position:relative;isolation:isolate;align-items:stretch;background:var(--sheet);border-radius:15px;overflow:hidden;color:var(--pen);box-shadow:0 10px 24px -9px #23332322;font:14px/1.45 "PingFang SC",sans-serif}
+.notebook.inn{--sheet:#faf8ee;--panel:#eff1e4;--pen:#324b3e;--deep:#395b4b;--tab:#e3d5b7}
+.notebook.shop{--sheet:#fff8e6;--panel:#f3e6cc;--pen:#5f422f;--deep:#975432;--tab:#dbb176;font-family:var(--hand)}
+.notebook.paper{--sheet:#fffefa;--panel:#f9f8f3;--pen:#363d39;--deep:#353e39;--tab:#e7e7df;font-family:var(--print)}
+.tools{width:21%;padding:0 2% 10px;background:var(--panel)}
+.headrow{gap:12px;margin-bottom:28px}
+.daynum{font-size:32px;background:var(--deep);color:var(--sheet);padding:16px 10px 9px;position:relative}
+.daynum:after{content:"";position:absolute;bottom:-5px;height:20px;width:1px;background:var(--panel);left:7px;box-shadow:42px 0 var(--panel)}
+.tools small{letter-spacing:.05em}
+.tools .strip{margin-bottom:12px;background:var(--pat),color-mix(in srgb,var(--c) 65%,var(--sheet));font:16px var(--hand);width:94%;height:29px}
+.shop .tools .strip:nth-child(odd){transform:rotate(-2deg)}
+.paper .tools .strip{background:none;box-shadow:inset 3px 0 var(--c);font:15px var(--type,serif)}
+.tools p{margin:32px 0 0;padding:15px 8px 26px 14px;background:#f4eac8;transform:rotate(-3deg);box-shadow:2px 3px 4px #5533110d;font:16px/1.7 var(--hand);max-width:160px}
+.paper .tools p{transform:none;background:none;border-top:1px solid #dadbd4}
+.timeline{flex:1;min-width:0;padding:28px 24px}
+.title{font-size:18px;letter-spacing:.05em;margin:0 0 29px 36px}
+.hour{height:66px;font:13px system-ui;color:#878f84}
+.hour:after{content:"";display:block;margin:-8px 0 0 33px;border-top:1px solid #66786724}
+.journal{position:relative}
+.event{position:absolute;left:34px;right:0;display:flex;align-items:baseline;gap:14px;font:16px var(--hand);background:color-mix(in srgb,var(--c) 42%,var(--sheet));padding:9px 9px 8px 23px;overflow:hidden}
+.event:before{content:"";position:absolute;inset:0 auto 0 0;width:12px;background:var(--pat),var(--c)}
+.event small{font:12px system-ui;opacity:.8}
+.event em{font:14px var(--hand);opacity:.8}
+.paper .event{background:color-mix(in srgb,var(--c) 18%,var(--sheet))}
+.paper .event:before{width:3px;background:var(--c)}
+.shop .event{background:var(--pat),color-mix(in srgb,var(--c) 52%,var(--sheet))}
+.bookmarks{position:absolute;right:-24px;top:-41px}
+.bookmarks span{display:block;font:15px var(--print);margin:8px 0;background:var(--tab);padding:12px 6px;border-radius:3px 0 0 3px;opacity:.66}
+.bookmarks span:first-child{background:var(--deep);color:var(--sheet);opacity:1}
+.nook{width:29%;background:var(--panel);text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
+.nook .mini-card{flex:none;box-shadow:none;border-radius:0;width:100%}
+.nook .mini-art{height:60cqw}
+.nook .mini-cat{width:40%;left:30%}
+.nook .mini-brand{margin-left:2%}
+.big{font-size:40px;letter-spacing:.03em;font-weight:400}
+.nook .title{margin:10px auto -10px}
+.nook .action{background:var(--deep);color:var(--sheet);border-radius:8px;padding:10px 18%;margin-bottom:6px}
+.footnote{text-align:center;margin:15px;color:#59675d;font-size:13px}
+@media(max-width:990px){main{padding:26px 17px}.samples{gap:14px}.label h2{font-size:17px}.mini-buttons button{font-size:13px}.mini-body{gap:8px}.names button{font-size:13px}}
+@media(max-width:800px){main{max-width:460px}.samples{flex-direction:column;gap:30px}.intro{margin-bottom:19px}.mini-card{flex:none}.mini-body{gap:12px}.mini-buttons button{font-size:15px}.names{gap:2px}.names button{padding:6px 8px}.book-wrap{overflow:auto;border-radius:14px}.notebook{width:940px}.nook .mini-cat{left:30%;transform:none}.mini-art{max-height:none}.footnote{margin:12px 0}h1{font-size:22px}}
+</style>
+<main>
+  <div class="intro">
+    <div><h1>Miu 手帳 · 迷你陪伴</h1><p class="motto">同一个午后，三种窗景</p></div>
+    <div class="mode"><button data-mode="idle" aria-pressed="true">准备</button><button data-mode="focus">专注</button><button data-mode="break">休息</button></div>
+  </div>
+  <section class="samples"></section>
+  <section id="wide">
+    <div class="intro"><h2>展开手帳</h2><div class="names"></div></div>
+    <div class="book-wrap"><div class="notebook">
+      <div class="tools"><div class="headrow"><div class="daynum">24</div><small>十二月　木曜</small></div>
+        <div class="tapes"></div><p>记得给窗边的<br>小盆栽浇水。</p>
+      </div>
+      <div class="timeline"><div class="title">◎　今天，把这章读完</div>
+        <div class="journal">
+          <div class="bookmarks"><span>日</span><span>周</span><span>总</span></div>
+          <div class="hours"></div>
+          <div class="event c-wakatake" style="top:11px;height:43px">晨间拉伸<small>08:10 – 08:50</small></div>
+          <div class="event c-yu" style="top:77px;height:99px">深度工作<small>09:10 – 10:40</small><em>整理插画草稿</em></div>
+          <div class="event c-kariyasu" style="top:204px;height:43px">复盘<small>11:05 – 11:45</small></div>
+          <div class="event c-koke" style="top:344px;height:55px">看书<small>13:12 – 14:02</small><em>读完第三章</em></div>
+        </div>
+      </div>
+      <div class="nook"><div class="mini-card"><div class="mini-art"><div class="pane"></div><div class="mini-cat"></div><div class="mini-bar"><div class="mini-brand">Miu <span>手帳</span></div></div></div></div>
+        <div class="title">看书</div><div class="big">25:00</div><div class="action">开始专注</div><span>今日已记录　3 小时 40 分钟</span>
+      </div>
+    </div></div>
+    <p class="footnote">设计预览使用示例数据。小窗可以试操作，展开的手帳仅展示排版。</p>
+  </section>
+</main>
+<script src="js/miu-pixel.js"></script>
+<script type="module">
+import {makeMini,landscape} from './js/mini.js';
+const themes = [
+  ['inn','A','山间温泉旅馆',['#34594b','#93af99','#aacbca','#e5c79e','#fbf8ef']],
+  ['shop','B','森林杂货铺',['#8e4e2e','#d39965','#a5ad72','#ebce94','#fff4df']],
+  ['paper','C','日式极简手帳',['#353e39','#969d8c','#d4d4c5','#ecd9c4','#fffefa']]
+];
+const $=s=>document.querySelector(s);
+const items=['看书','晨间拉伸','深度工作','健身','学日语','复盘','陪 Miu 玩'].map((title,i)=>({title,id:'item'+i,dur:25,cls:'c-'+['koke','wakatake','yu','sango','fuji','kariyasu','ume'][i]}));
+$('.tapes').innerHTML=items.map(x=>'<div class="strip '+x.cls+'">'+x.title+'</div>').join('');
+$('.hours').innerHTML=Array.from({length:7},(_,i)=>'<div class="hour">'+String(i+8).padStart(2,'0')+'</div>').join('');
+const deskCat=MiuPixel.mount($('.nook .mini-cat'));
+function desk(k){
+  $('.notebook').className='notebook '+k;
+  $('.nook .mini-card').className='mini-card theme-'+k;
+  $('.pane').innerHTML=landscape(k);
+  document.querySelectorAll('.names button').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.k===k));
+}
+const studies=themes.map(([k,letter,title,swatches])=>{
+  const figure=document.createElement('figure');
+  figure.innerHTML='<div class="label"><span>'+letter+'</span><h2>'+title+'</h2></div><div class="mock"></div><div class="footer">'+swatches.map(v=>'<i style="background:'+v+'"></i>').join('')+'<a href="./#mini-'+k+'">试用这款小窗 ↗</a></div>';
+  $('.samples').append(figure);
+  const btn=document.createElement('button');
+  btn.dataset.k=k;btn.textContent=letter+' · '+title;btn.onclick=()=>desk(k);$('.names').append(btn);
+  let total=220, list=[...items], end, job, mode, length=25;
+  const card=makeMini(figure.querySelector('.mock'),{
+    expand(){desk(k);$('#wide').scrollIntoView({behavior:'smooth'});},
+    start(x,m){length=m;job=ensure(x);display('focus',false);return job.id;},
+    stop(){display('idle');return '预览结束';},
+    record(x,a,b){total+=b-a;const id=ensure(x).id;display('idle');return id;}
+  },k);
+  function ensure(x){if (!x.id){x.id='tmp'+list.length;list.push(x);}return x;}
+  function display(state,sample=true){
+    mode=state;
+    if(sample){job=items[0];length=25;}
+    const timer=mode==='idle'?null:{...job,phase:mode,kind:length?'count':'free'};
+    end=Date.now()+1000*(state==='break'?300:length*60)-(sample?24000:0);
+    card.update({date:'12 月 24 日　周四',total,items:list,timer});
+    tick();
+  }
+  function tick(){
+    if(mode==='idle')return;
+    const seconds=Math.ceil((end-Date.now())/1000);
+    if(seconds<=0 && length)return display(mode==='break'?'idle':'break',false);
+    const n=Math.abs(seconds);
+    card.clock(String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0'));
+  }
+  setInterval(tick,500);
+  return display;
+});
+function show(state){
+  studies.forEach(d=>d(state));deskCat.setMode(state);
+  $('.big').textContent={idle:'25:00',focus:'24:36',break:'04:36'}[state];
+  $('.action').textContent={idle:'开始专注',focus:'结束计时',break:'跳过休息'}[state];
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===state));
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>show(b.dataset.mode));
+desk('inn');show('idle');
+</script>
+</html>

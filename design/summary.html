@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miu 手帳 总结</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css">
+<script src="miu-pixel.js"></script>
+<style>
+:root{
+  --paper:#F7F8F5; --grid:#DDE6E9; --grid-strong:#C9D6DB; --surface:#FBFBF7;
+  --ink:#2B2B33; --ink-soft:#5F6270; --ink-faint:#A4A7AE; --hair:#E3E5DE; --axis:#C6C9C0;
+  --shu:#E0533F;
+  --matcha:#B5D3A7; --sora:#B3C8E6; --yamabuki:#F5D27A; --sakura:#F4BCC8; --fuji:#CDBFE3; --tatami:#D8D3A6;
+  /* chart series — validated all-pairs (CVD & normal vision) on --surface, max 3 at once */
+  --s1:#2F64B0; --s2:#D96A2B; --s3:#1A9A6E;
+  /* one-hue ramp for "how much" cells (validated ordinal, light end ≥ 2:1) */
+  --q1:#86A6D6; --q2:#5A82C2; --q3:#2F64B0; --q4:#1E4A8A;
+  --hand:"LXGW WenKai Screen","Klee One","PingFang SC",sans-serif;
+  --round:"Zen Maru Gothic","PingFang SC",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--hand);font-size:15px;line-height:1.5;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:2px dashed var(--ink);outline-offset:3px;border-radius:6px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.app{height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr) 320px;grid-template-rows:auto minmax(0,1fr)}
+header{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:12px 20px 10px;border-bottom:1.5px solid var(--ink)}
+.date{font-family:"Klee One",var(--hand);font-weight:600;font-size:30px;line-height:1}
+.dow{display:inline-grid;place-items:center;width:30px;height:30px;border:1.5px solid var(--ink);border-radius:50%;font-family:"Klee One",var(--hand);font-size:16px}
+header .sp{flex:1}
+.note-design{font-size:12px;color:var(--ink-soft);border:1px dashed var(--ink-faint);border-radius:6px;padding:2px 8px}
+
+/* ---------- left: tapes become the activity picker ---------- */
+.left{border-right:1.5px solid var(--ink);padding:16px;display:flex;flex-direction:column;gap:9px;overflow:auto}
+.left .count{font-family:"Klee One",var(--hand);font-size:13px;color:var(--ink-soft);margin-bottom:2px}
+.roll{display:flex;align-items:center;user-select:none;width:max-content;max-width:100%;cursor:pointer;transition:transform .15s}
+.roll .core{flex:none;width:30px;height:30px;border-radius:50%;position:relative;z-index:1;border:1.5px solid var(--ink);background:var(--paper)}
+.roll .core::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink)}
+.roll .strip{height:24px;margin-left:-4px;padding:0 12px 0 10px;display:flex;align-items:center;white-space:nowrap;font-size:14px;opacity:.55;
+  clip-path:polygon(0 0,100% 0,96% 20%,100% 40%,96% 60%,100% 80%,96% 100%,0 100%)}
+.roll[aria-pressed=true] .strip{opacity:1}
+.roll[aria-pressed=true] .core{background:var(--sc)}
+.roll[aria-pressed=true] .core::after{background:var(--sc);border-color:var(--paper)}
+.roll:hover .strip{opacity:.85}
+.roll.nope{animation:nope .35s ease 2}
+@keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* ---------- center: the page, with index tabs on its edge ---------- */
+.center{position:relative;min-height:0;display:flex}
+.page{flex:1;min-width:0;overflow:auto;padding:18px 26px 60px}
+.tabs{flex:none;width:34px;display:flex;flex-direction:column;gap:6px;padding-top:26px;border-left:1.5px solid var(--ink);background:var(--paper)}
+.tab{width:34px;padding:12px 0;border:1.5px solid var(--ink);border-left:0;border-radius:0 10px 10px 0;margin-left:-1.5px;background:var(--c);
+  writing-mode:vertical-rl;font-family:"Klee One",var(--hand);font-weight:600;font-size:15px;letter-spacing:4px;display:flex;align-items:center;gap:6px;opacity:.6;transition:opacity .15s,transform .15s}
+.tab svg{width:16px;height:16px;writing-mode:horizontal-tb}
+.tab[aria-selected=true]{opacity:1;transform:translateX(-4px);width:38px}
+.tab:hover{opacity:.9}
+.today-ph{height:100%;display:grid;place-items:center;color:var(--ink-faint);border:1.5px dashed var(--ink-faint);border-radius:16px;
+  background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/18px 18px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/18px 18px}
+
+.filters{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.seg{display:flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{padding:4px 16px;font-family:"Klee One",var(--hand);font-weight:600;font-size:15px}
+.seg button[aria-checked=true]{background:var(--ink);color:var(--paper)}
+.picked{display:flex;gap:10px;flex-wrap:wrap}
+.picked span{display:flex;align-items:center;gap:6px;font-size:14px}
+.picked i{width:12px;height:12px;border-radius:3px;background:var(--sc)}
+.filters .sp{flex:1}
+.tbl-btn{display:flex;align-items:center;gap:6px;border:1.5px solid var(--ink);border-radius:999px;padding:3px 12px;font-size:14px}
+.tbl-btn[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--surface);border:1.5px solid var(--ink);border-radius:12px;padding:10px 14px}
+.kpi .l{font-size:13px;color:var(--ink-soft)}
+.kpi .v{font-family:var(--round);font-weight:700;font-size:28px;line-height:1.2}
+.kpi .v small{font-size:15px;font-weight:500;margin-left:2px}
+.kpi .d{font-size:12.5px;color:var(--ink-soft)}
+.kpi .d b{font-weight:600}
+.kpi .d .up{color:#2E7D32}.kpi .d .down{color:#B23A2E}
+
+.card{background:var(--surface);border:1.5px solid var(--ink);border-radius:14px;padding:14px 16px 10px;margin-bottom:16px}
+.card h3{margin:0 0 2px;font-size:16px;font-weight:600}
+.card .sub{font-size:13px;color:var(--ink-soft);margin:0 0 8px}
+.card svg.chart{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);margin:6px 0 4px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend .sw{width:12px;height:12px;border-radius:3px}
+.legend .tick{width:14px;height:0;border-top:2px solid var(--ink)}
+.legend svg{width:14px;height:14px}
+.ax{font-family:var(--round);font-size:11px;fill:var(--ink-soft)}
+.rowlab{font-size:13.5px;fill:var(--ink)}
+.rowend{font-size:12.5px;fill:var(--ink-soft)}
+.hit{fill:transparent;cursor:default}
+.hit:hover + .mk,.mk.hl{filter:brightness(1.12)}
+.empty{padding:30px 0;text-align:center;color:var(--ink-soft)}
+table.view{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+table.view th,table.view td{border-bottom:1px solid var(--hair);padding:4px 8px;text-align:right}
+table.view th:first-child,table.view td:first-child{text-align:left}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--surface);border:1.5px solid var(--ink);border-radius:8px;box-shadow:2px 2px 0 var(--ink);padding:6px 10px;font-size:13px;display:none;max-width:240px}
+.tip b{font-family:var(--round);font-size:15px;display:block}
+.tip .k{display:inline-block;width:12px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+
+/* ---------- right: Miu + the AI slot ---------- */
+.right{border-left:1.5px solid var(--ink);display:flex;flex-direction:column;align-items:center;padding:20px 18px;gap:14px;overflow:auto}
+.window{position:relative;width:210px;height:210px;flex:none}
+.stage{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:1.5px solid var(--ink);background:#FBFBF7}
+.stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:var(--tatami);border-top:1.5px solid rgba(43,43,51,.25)}
+#miuHost{position:absolute;left:10%;right:10%;top:12%;bottom:6%;z-index:1}
+.ai{width:100%;max-width:280px;position:relative;background:#fff;border:1.5px solid var(--ink);border-radius:14px;padding:12px 14px;font-size:14px}
+.ai::before{content:"";position:absolute;left:50%;top:-9px;width:14px;height:14px;margin-left:-7px;background:#fff;border-left:1.5px solid var(--ink);border-top:1.5px solid var(--ink);transform:rotate(45deg)}
+.ai p{margin:0 0 10px}
+.ai .go{display:flex;align-items:center;gap:8px;width:100%;justify-content:center;border:1.5px solid var(--ink);border-radius:999px;padding:6px 10px;background:var(--ink);color:var(--paper)}
+.ai .go:disabled{background:transparent;color:var(--ink-faint);border-style:dashed;border-color:var(--ink-faint);cursor:not-allowed}
+.ai details{margin-top:10px;font-size:12.5px;color:var(--ink-soft)}
+.ai pre{max-height:220px;overflow:auto;background:var(--paper);border-radius:8px;padding:8px;font-size:11px;white-space:pre-wrap;word-break:break-all;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <span class="date" id="date"></span><span class="dow" id="dow"></span>
+    <span class="sp"></span>
+    <span class="note-design">设计稿 · 模拟数据</span>
+  </header>
+
+  <aside class="left">
+    <div class="count" id="count"></div>
+    <div id="acts" style="display:flex;flex-direction:column;gap:9px"></div>
+  </aside>
+
+  <main class="center">
+    <div class="page" id="page"></div>
+    <nav class="tabs" role="tablist" aria-label="切换页面">
+      <button class="tab" role="tab" data-view="today" style="--c:var(--matcha)"><svg class="i"><use href="#i-day"/></svg>今日</button>
+      <button class="tab" role="tab" data-view="sum" style="--c:var(--yamabuki)" aria-selected="true"><svg class="i"><use href="#i-chart"/></svg>总结</button>
+    </nav>
+  </main>
+
+  <aside class="right">
+    <div class="window"><div class="stage"><div id="miuHost"></div></div></div>
+    <div class="ai" id="ai"></div>
+  </aside>
+</div>
+<div class="tip" id="tip"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-day" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 10 H20 M9 3 V7 M15 3 V7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20 V12 M10 20 V6 M15 20 V10 M20 20 V4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-stamp" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20.5" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="24" cy="29" rx="7.5" ry="6" fill="currentColor"/><ellipse cx="15.5" cy="21" rx="3" ry="3.8" fill="currentColor"/><ellipse cx="20.5" cy="15.5" rx="3" ry="3.8" fill="currentColor"/><ellipse cx="27.5" cy="15.5" rx="3" ry="3.8" fill="currentColor"/><ellipse cx="32.5" cy="21" rx="3" ry="3.8" fill="currentColor"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 11 V8.5 a3 3 0 0 1 6 0 V11" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 10 H20 M4 14.5 H20 M10 5 V19" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+</svg>
+
+<script>
+(() => {
+/* ================= sample data (seeded, so the design looks the same every time) ================= */
+let seed = 20261106;
+const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd());
+const r5 = m => Math.max(5, Math.round(m / 5) * 5);
+const ACTS = [
+  { id:'deep', title:'深度工作', tape:'sora',     plan:90, p:.85, hour:[10, 1.6], spread:.35 },
+  { id:'gym',  title:'健身',     tape:'sakura',   plan:45, p:.55, hour:[19, .9],  spread:.25 },
+  { id:'read', title:'看书',     tape:'matcha',   plan:30, p:.75, hour:[22, .7],  spread:.45 },
+  { id:'jp',   title:'学日语',   tape:'fuji',     plan:45, p:.5,  hour:[21, 1.1], spread:.3 },
+  { id:'str',  title:'晨间拉伸', tape:'matcha',   plan:20, p:.8,  hour:[7.5, .4], spread:.2 },
+  { id:'cat',  title:'陪 Miu 玩', tape:'sakura',  plan:20, p:.9,  hour:[20, 1.6], spread:.5 },
+  { id:'rev',  title:'复盘',     tape:'yamabuki', plan:15, p:.6,  hour:[22.6, .3], spread:.3 },
+];
+const NDAYS = 60, today = new Date(); today.setHours(0, 0, 0, 0);
+const nowHour = new Date().getHours() + new Date().getMinutes() / 60;
+// DATA[day][actId] = { planned:min|0, logged:min, done:bool, sessions:[{start:hour, min}] }
+const DATA = [];
+for (let d = 0; d < NDAYS; d++){
+  const day = {}, isToday = d === NDAYS - 1;
+  for (const a of ACTS){
+    const rec = { planned: 0, logged: 0, done: false, sessions: [] };
+    if (rnd() < a.p + .08){
+      rec.planned = a.plan;
+      const start = Math.min(23.5, Math.max(5, a.hour[0] + gauss() * a.hour[1]));
+      if (!(isToday && start > nowHour) && rnd() > .14){
+        const m = r5(a.plan * (1 + gauss() * a.spread));
+        if (m > 50 && rnd() < .5){ const m1 = r5(m * .55); rec.sessions.push({ start, min: m1 }, { start: Math.min(23, start + 2 + rnd() * 3), min: r5(m - m1) }); }
+        else rec.sessions.push({ start, min: m });
+        rec.logged = rec.sessions.reduce((s, x) => s + x.min, 0);
+        rec.done = rec.logged >= a.plan || rnd() < .3;
+      }
+    }
+    day[a.id] = rec;
+  }
+  DATA.push(day);
+}
+
+/* ================= metrics for a selection ================= */
+// window = last n days ending today; prev = the n days before that (for deltas)
+function metrics(ids, n){
+  const days = DATA.slice(NDAYS - n), prev = DATA.slice(NDAYS - 2 * n, NDAYS - n);
+  const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+  const per = ids.map(id => {
+    const a = ACTS.find(x => x.id === id);
+    const recs = days.map(d => d[id]);
+    const planned = recs.filter(r => r.planned), done = recs.filter(r => r.done);
+    const loggedDays = recs.filter(r => r.logged);
+    // streak of done days up to today; today not finished yet doesn't break it
+    let cur = 0; for (let i = recs.length - 1; i >= 0; i--){ if (recs[i].done) cur++; else if (i === recs.length - 1) continue; else break; }
+    let best = 0, run = 0; for (const r of recs){ run = r.done ? run + 1 : 0; best = Math.max(best, run); }
+    const hours = Array(24).fill(0);
+    for (const r of recs) for (const s of r.sessions) hours[Math.floor(s.start)] += s.min;
+    return { id, title: a.title, recs, minutes: sum(recs, r => r.logged), planned: planned.length, done: done.length,
+      cur, best, hours, avgPlan: a.plan, avgActual: loggedDays.length ? sum(loggedDays, r => r.logged) / loggedDays.length : 0,
+      prevMinutes: sum(prev.map(d => d[id]), r => r.logged), prevPlanned: prev.filter(d => d[id].planned).length, prevDone: prev.filter(d => d[id].done).length };
+  });
+  const tot = sum(per, p => p.minutes), ptot = sum(per, p => p.prevMinutes);
+  const pl = sum(per, p => p.planned), dn = sum(per, p => p.done), ppl = sum(per, p => p.prevPlanned), pdn = sum(per, p => p.prevDone);
+  return { n, per, total: tot, prevTotal: ptot, rate: pl ? dn / pl : 0, prevRate: ppl ? pdn / ppl : 0, done: dn, planned: pl,
+    perDay: days.map((d, i) => ({ i, date: dateOf(NDAYS - n + i), parts: ids.map(id => d[id].logged), plan: sum(ids, id => d[id].planned) })) };
+}
+const dateOf = idx => { const d = new Date(today); d.setDate(d.getDate() - (NDAYS - 1 - idx)); return d; };
+const md = d => (d.getMonth() + 1) + '/' + d.getDate();
+const WD = '日一二三四五六';
+const hm = m => { m = Math.round(m); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+
+/* ================= state ================= */
+let period = 7, view = 'sum', showTable = false;
+const SLOTS = ['var(--s1)', 'var(--s2)', 'var(--s3)'];
+let picked = [['deep', 0], ['gym', 1]];           // [activity, color slot]: a survivor keeps its slot
+const slotOf = id => (picked.find(p => p[0] === id) || [])[1];
+const $ = s => document.querySelector(s);
+const svgNS = 'http://www.w3.org/2000/svg';
+
+/* ================= render ================= */
+function render(){
+  $('#date').textContent = (today.getMonth() + 1) + '.' + today.getDate();
+  $('#dow').textContent = '日月火水木金土'[today.getDay()];
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.view === view));
+  renderPicker();
+  const page = $('#page');
+  if (view === 'today'){ page.innerHTML = '<div class="today-ph">这里是现在的「今日」时间线页（设计稿里省略）</div>'; renderAI(null); return; }
+  const ids = picked.map(p => p[0]);
+  const M = metrics(ids, period);
+  page.innerHTML = '';
+  page.append(filterRow(M));
+  if (!ids.length){ page.insertAdjacentHTML('beforeend', '<div class="card empty">在左边点一条胶带，选择要看的活动</div>'); renderAI(null); return; }
+  page.append(kpis(M));
+  if (showTable) page.append(tableView(M));
+  else {
+    page.append(card('打卡', `${period} 天里每天有没有做完；盖章 = 完成`, habitGrid(M), legendHabit()));
+    page.append(card('每天花了多少时间', '柱子是记录的时间，横线是那天计划的时间', dailyColumns(M), legendSeries(M, true)));
+    page.append(card('一般几点在做', '颜色越深，那个小时记录的时间越多', hourStrips(M), legendHeat()));
+    page.append(card('计划 vs 实际用时', '每次平均计划多久、实际做了多久', dumbbell(M), legendDumbbell()));
+  }
+  renderAI(M);
+}
+
+function renderPicker(){
+  $('#count').textContent = `选择活动 ${picked.length}/3`;
+  const host = $('#acts'); host.innerHTML = '';
+  for (const a of ACTS){
+    const s = slotOf(a.id);
+    const b = document.createElement('button');
+    b.className = 'roll'; b.setAttribute('aria-pressed', s !== undefined);
+    if (s !== undefined) b.style.setProperty('--sc', SLOTS[s]);
+    b.innerHTML = `<span class="core"></span><span class="strip" style="background:var(--${a.tape});width:${Math.min(180, 52 + a.plan * 1.4)}px"></span>`;
+    b.querySelector('.strip').textContent = a.title;
+    b.onclick = () => {
+      if (s !== undefined) picked = picked.filter(p => p[0] !== a.id);
+      else {
+        const free = [0, 1, 2].find(x => !picked.some(p => p[1] === x));
+        if (free === undefined){ b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); return; }
+        picked.push([a.id, free]);
+      }
+      render();
+    };
+    host.append(b);
+  }
+}
+
+function filterRow(M){
+  const row = document.createElement('div'); row.className = 'filters';
+  row.innerHTML = `<div class="seg" role="radiogroup" aria-label="时间范围">
+      <button role="radio" data-p="7" aria-checked="${period === 7}">7 天</button><button role="radio" data-p="30" aria-checked="${period === 30}">30 天</button></div>
+    <div class="picked"></div><span class="sp"></span>
+    <button class="tbl-btn" aria-pressed="${showTable}"><svg class="i"><use href="#i-table"/></svg>表格</button>`;
+  const pk = row.querySelector('.picked');
+  for (const p of M.per){ const s = document.createElement('span'); s.innerHTML = `<i style="--sc:${SLOTS[slotOf(p.id)]}"></i>`; s.append(p.title); pk.append(s); }
+  row.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { period = +b.dataset.p; render(); });
+  row.querySelector('.tbl-btn').onclick = () => { showTable = !showTable; render(); };
+  return row;
+}
+
+function kpis(M){
+  const box = document.createElement('div'); box.className = 'kpis';
+  const dT = M.total - M.prevTotal, dR = Math.round((M.rate - M.prevRate) * 100);
+  const best = [...M.per].sort((a, b) => b.cur - a.cur)[0];
+  const delta = (v, txt) => `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${v > 0 ? '+' : v < 0 ? '−' : '±'}${txt}</span>`;
+  const tiles = [
+    ['记录时长', hm(M.total), 'h:m', `比前 ${M.n} 天 ${delta(dT, hm(Math.abs(dT)))}`],
+    ['日均', hm(M.total / M.n), 'h:m', `${M.n} 天平均`],
+    ['完成率', Math.round(M.rate * 100), '%', `完成 ${M.done} / 计划 ${M.planned} 次，比前 ${M.n} 天 ${delta(dR, Math.abs(dR) + ' 个点')}`],
+    ['当前连续', best ? best.cur : 0, '天', best ? best.title : ''],
+  ];
+  // durations read as "63 小时 20 分", never as a clock time
+  const big = (v, u) => u !== 'h:m' ? `${v}<small>${u}</small>` : (() => { const [h, m] = v.split(':').map(Number); return (h ? `${h}<small>小时</small>` : '') + `${m}<small>分</small>`; })();
+  for (const [l, v, u, d] of tiles){
+    const t = document.createElement('div'); t.className = 'kpi';
+    t.innerHTML = `<div class="l">${l}</div><div class="v">${big(String(v), u)}</div><div class="d">${d}</div>`;
+    box.append(t);
+  }
+  return box;
+}
+
+function card(title, sub, chart, legend){
+  const c = document.createElement('section'); c.className = 'card';
+  c.innerHTML = `<h3>${title}</h3><p class="sub">${sub}</p>`;
+  if (legend) c.append(legend);
+  c.append(chart);
+  return c;
+}
+function el(tag, attrs, parent){ const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.append(e); return e; }
+function txt(parent, x, y, s, cls, anchor = 'start'){ const t = el('text', { x, y, class: cls, 'text-anchor': anchor }, parent); t.textContent = s; return t; }
+const W = () => Math.max(520, $('#page').clientWidth - 52 - 32);
+
+/* --- 1. habit grid: rows = activities, columns = days; stamp = done --- */
+function habitGrid(M){
+  const w = W(), LAB = 86, END = 132, n = M.n;
+  const cell = Math.min(n <= 7 ? 76 : 34, (w - LAB - END) / n), rowH = Math.max(26, Math.min(40, cell + 6));
+  const h = 22 + M.per.length * rowH + 6;
+  const svg = el('svg', { class: 'chart', viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': '打卡格' });
+  // day labels
+  M.perDay.forEach((d, i) => { if (n === 7 || i % 5 === 0 || i === n - 1) txt(svg, LAB + i * cell + cell / 2, 13, n === 7 ? `${md(d.date)} ${WD[d.date.getDay()]}` : md(d.date), 'ax', 'middle'); });
+  M.per.forEach((p, r) => {
+    const y = 22 + r * rowH, cy = y + rowH / 2;
+    const k = el('rect', { x: 0, y: cy - 5, width: 10, height: 10, rx: 3, fill: SLOTS[slotOf(p.id)] }, svg);
+    txt(svg, 16, cy + 5, p.title, 'rowlab');
+    p.recs.forEach((rec, i) => {
+      const cx = LAB + i * cell + cell / 2, rr = Math.min(cell, rowH, 34) / 2 - 2;
+      const g = el('g', {}, svg);
+      if (rec.done){ const u = el('use', { href: '#i-stamp', x: cx - rr, y: cy - rr, width: rr * 2, height: rr * 2, color: '#E0533F' }, g); u.setAttribute('class', 'mk'); }
+      else if (rec.logged) el('circle', { cx, cy, r: rr * .55, fill: 'var(--q1)', class: 'mk' }, g);
+      else if (rec.planned) el('circle', { cx, cy, r: rr * .55, fill: 'none', stroke: 'var(--ink-faint)', 'stroke-width': 1.5, class: 'mk' }, g);
+      else el('circle', { cx, cy, r: 1.6, fill: 'var(--ink-faint)', class: 'mk' }, g);
+      const d = M.perDay[i].date;
+      const state = rec.done ? '完成' : rec.logged ? '做了一部分' : rec.planned ? '计划了没做' : '没安排';
+      el('rect', { x: cx - cell / 2, y, width: cell, height: rowH, class: 'hit', 'data-tip': `${state}|${p.title} · ${md(d)} 周${WD[d.getDay()]}${rec.logged ? ' · ' + hm(rec.logged) : ''}` }, g);
+    });
+    txt(svg, LAB + n * cell + 12, cy + 4, `${p.done}/${p.planned} 次 · 连续 ${p.cur} 天`, 'rowend');
+  });
+  return svg;
+}
+function legendHabit(){
+  const l = document.createElement('div'); l.className = 'legend';
+  l.innerHTML = `<span><svg style="color:#E0533F"><use href="#i-stamp"/></svg>完成</span>
+    <span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="4.5" fill="var(--q1)"/></svg>做了一部分</span>
+    <span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="4.5" fill="none" stroke="var(--ink-faint)" stroke-width="1.5"/></svg>计划了没做</span>
+    <span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="1.6" fill="var(--ink-faint)"/></svg>没安排</span>`;
+  return l;
+}
+
+/* --- 2. daily columns: stacked by activity, plan as a tick on each day --- */
+function dailyColumns(M){
+  const w = W(), h = 210, L = 40, B = 24, T = 10, n = M.n;
+  const max = Math.max(60, ...M.perDay.map(d => Math.max(d.parts.reduce((a, b) => a + b, 0), d.plan)));
+  const step = max > 240 ? 120 : 60, top = Math.ceil(max / step) * step;
+  const y = v => T + (h - T - B) * (1 - v / top);
+  const band = (w - L) / n, bw = Math.min(24, band - 4);
+  const svg = el('svg', { class: 'chart', viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': '每天花了多少时间' });
+  for (let v = 0; v <= top; v += step){
+    el('line', { x1: L, x2: w, y1: y(v), y2: y(v), stroke: v ? 'var(--hair)' : 'var(--axis)', 'stroke-width': 1 }, svg);
+    txt(svg, L - 6, y(v) + 4, hm(v), 'ax', 'end');
+  }
+  M.perDay.forEach((d, i) => {
+    const x = L + i * band + (band - bw) / 2;
+    let acc = 0;
+    const parts = d.parts.map((m, j) => ({ m, j })).filter(p => p.m > 0);
+    parts.forEach((p, k) => {
+      const y0 = y(acc), y1 = y(acc + p.m); acc += p.m;
+      const isTop = k === parts.length - 1, gap = k ? 2 : 0;       // 2px surface gap between segments
+      const hgt = Math.max(0, y0 - y1 - gap);
+      const r = isTop ? Math.min(4, hgt / 2, bw / 2) : 0;
+      const path = `M${x} ${y1 + hgt}V${y1 + r}${r ? `Q${x} ${y1} ${x + r} ${y1}` : ''}H${x + bw - r}${r ? `Q${x + bw} ${y1} ${x + bw} ${y1 + r}` : ''}V${y1 + hgt}Z`;
+      el('path', { d: path, fill: SLOTS[slotOf(M.per[p.j].id)], class: 'mk' }, svg);
+    });
+    if (d.plan) el('line', { x1: x - 3, x2: x + bw + 3, y1: y(d.plan), y2: y(d.plan), stroke: 'var(--ink)', 'stroke-width': 2, 'stroke-linecap': 'round' }, svg);
+    if (n === 7 || i % 5 === 0 || i === n - 1) txt(svg, x + bw / 2, h - 6, n === 7 ? `${md(d.date)} ${WD[d.date.getDay()]}` : md(d.date), 'ax', 'middle');
+    const tip = M.per.map((p, j) => `${p.title} ${hm(d.parts[j])}`).join('；');
+    el('rect', { x: L + i * band, y: T, width: band, height: h - T - B, class: 'hit', 'data-tip': `${hm(d.parts.reduce((a, b) => a + b, 0))}|${md(d.date)} 周${WD[d.date.getDay()]} · 计划 ${hm(d.plan)}|${tip}`, 'data-col': i }, svg);
+  });
+  return svg;
+}
+function legendSeries(M, withPlan){
+  const l = document.createElement('div'); l.className = 'legend';
+  for (const p of M.per){ const s = document.createElement('span'); s.innerHTML = `<i class="sw" style="background:${SLOTS[slotOf(p.id)]}"></i>`; s.append(p.title); l.append(s); }
+  if (withPlan) l.insertAdjacentHTML('beforeend', '<span><i class="tick"></i>计划</span>');
+  return l;
+}
+
+/* --- 3. hour strips: when in the day it gets done --- */
+function hourStrips(M){
+  const w = W(), LAB = 86, rowH = 26, h = 16 + M.per.length * rowH + 4;
+  const cw = (w - LAB) / 24;
+  const svg = el('svg', { class: 'chart', viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': '一般几点在做' });
+  for (let hr = 0; hr <= 24; hr += 3) txt(svg, LAB + hr * cw, 11, hr + '', 'ax', 'middle');
+  const all = Math.max(1, ...M.per.flatMap(p => p.hours));
+  const bin = v => v === 0 ? null : v < all * .25 ? 'var(--q1)' : v < all * .5 ? 'var(--q2)' : v < all * .75 ? 'var(--q3)' : 'var(--q4)';
+  M.per.forEach((p, r) => {
+    const y = 16 + r * rowH;
+    el('rect', { x: 0, y: y + rowH / 2 - 5, width: 10, height: 10, rx: 3, fill: SLOTS[slotOf(p.id)] }, svg);
+    txt(svg, 16, y + rowH / 2 + 5, p.title, 'rowlab');
+    p.hours.forEach((v, hr) => {
+      const x = LAB + hr * cw;
+      const c = bin(v);
+      el('rect', { x: x + 1, y: y + 3, width: cw - 2, height: rowH - 6, rx: 3, fill: c || 'none', stroke: c ? 'none' : 'var(--hair)', 'stroke-width': 1, class: 'mk' }, svg);
+      el('rect', { x, y, width: cw, height: rowH, class: 'hit', 'data-tip': `${hm(v)}|${p.title} · ${hr}:00–${hr + 1}:00` }, svg);
+    });
+  });
+  return svg;
+}
+function legendHeat(){
+  const l = document.createElement('div'); l.className = 'legend';
+  l.innerHTML = '<span>少</span>' + ['q1', 'q2', 'q3', 'q4'].map(q => `<i class="sw" style="background:var(--${q})"></i>`).join('') + '<span>多</span>';
+  return l;
+}
+
+/* --- 4. dumbbell: planned vs actual minutes per time it was done --- */
+function dumbbell(M){
+  const w = W(), LAB = 86, R = 70, rowH = 30, h = 20 + M.per.length * rowH + 4;
+  const max = Math.max(30, ...M.per.flatMap(p => [p.avgPlan, p.avgActual])) * 1.1;
+  const x = v => LAB + (w - LAB - R) * v / max;
+  const svg = el('svg', { class: 'chart', viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': '计划 vs 实际用时' });
+  const step = max > 120 ? 30 : 15;
+  for (let v = 0; v <= max; v += step){ el('line', { x1: x(v), x2: x(v), y1: 14, y2: h - 4, stroke: v ? 'var(--hair)' : 'var(--axis)', 'stroke-width': 1 }, svg); txt(svg, x(v), 10, v + '′', 'ax', 'middle'); }
+  M.per.forEach((p, r) => {
+    const cy = 20 + r * rowH + rowH / 2;
+    el('rect', { x: 0, y: cy - 5, width: 10, height: 10, rx: 3, fill: SLOTS[slotOf(p.id)] }, svg);
+    txt(svg, 16, cy + 5, p.title, 'rowlab');
+    if (!p.avgActual){ txt(svg, x(p.avgPlan) + 10, cy + 4, '还没有记录', 'rowend'); }
+    el('line', { x1: x(p.avgPlan), x2: x(p.avgActual || p.avgPlan), y1: cy, y2: cy, stroke: 'var(--axis)', 'stroke-width': 2 }, svg);
+    el('circle', { cx: x(p.avgPlan), cy, r: 6, fill: 'var(--surface)', stroke: 'var(--ink)', 'stroke-width': 2 }, svg);
+    if (p.avgActual) el('circle', { cx: x(p.avgActual), cy, r: 6, fill: SLOTS[slotOf(p.id)], stroke: 'var(--surface)', 'stroke-width': 2 }, svg);
+    const diff = Math.round(p.avgActual - p.avgPlan);
+    if (p.avgActual) txt(svg, w - R + 8, cy + 4, (diff > 0 ? '多 ' : diff < 0 ? '少 ' : '刚好 ') + (diff ? Math.abs(diff) + '′' : ''), 'rowend');
+    el('rect', { x: LAB, y: cy - rowH / 2, width: w - LAB, height: rowH, class: 'hit', 'data-tip': `${Math.round(p.avgActual)}′ 实际|${p.title} · 计划 ${p.avgPlan}′` }, svg);
+  });
+  return svg;
+}
+function legendDumbbell(){
+  const l = document.createElement('div'); l.className = 'legend';
+  l.innerHTML = `<span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="4.5" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/></svg>计划</span><span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="var(--ink-soft)"/></svg>实际（颜色 = 活动）</span>`;
+  return l;
+}
+
+/* --- table view: every value without the charts --- */
+function tableView(M){
+  const c = document.createElement('section'); c.className = 'card';
+  c.innerHTML = '<h3>表格</h3><p class="sub">每天记录的时间 · ✓ = 完成</p>';
+  const t = document.createElement('table'); t.className = 'view';
+  const head = t.insertRow(); head.innerHTML = '<th>日期</th>'; M.per.forEach(p => { const th = document.createElement('th'); th.textContent = p.title; head.append(th); });
+  head.insertAdjacentHTML('beforeend', '<th>计划合计</th>');
+  [...M.perDay].reverse().forEach(d => {
+    const tr = t.insertRow(); tr.insertCell().textContent = `${md(d.date)} 周${WD[d.date.getDay()]}`;
+    M.per.forEach(p => { const r = p.recs[d.i]; tr.insertCell().textContent = r.logged ? hm(r.logged) + (r.done ? ' ✓' : '') : r.planned ? '—' : ''; });
+    tr.insertCell().textContent = hm(d.plan);
+  });
+  c.append(t);
+  return c;
+}
+
+/* ================= the AI slot ================= */
+// Plug in later: window.MiuAI = { summarize: async payload => '…text…' }
+function aiPayload(M){
+  return {
+    period: { days: M.n, from: md(M.perDay[0].date), to: md(M.perDay[M.n - 1].date) },
+    totals: { minutes: M.total, previousMinutes: M.prevTotal, completionRate: +M.rate.toFixed(2) },
+    activities: M.per.map(p => ({ title: p.title, minutes: p.minutes, planned: p.planned, done: p.done,
+      currentStreak: p.cur, bestStreak: p.best, avgPlannedMin: p.avgPlan, avgActualMin: Math.round(p.avgActual),
+      busiestHour: p.hours.indexOf(Math.max(...p.hours)),
+      days: p.recs.map((r, i) => ({ date: md(M.perDay[i].date), planned: r.planned, logged: r.logged, done: r.done })) })),
+  };
+}
+function renderAI(M){
+  const box = $('#ai');
+  const ready = !!(window.MiuAI && window.MiuAI.summarize);
+  if (!M){ box.innerHTML = '<p>选好活动，我来帮你看看这段时间过得怎么样。</p>'; return; }
+  box.innerHTML = `<p>${ready ? `要我总结这 ${M.n} 天吗？` : `接入 AI 以后，我会在这里帮你总结这 ${M.n} 天。`}</p>
+    <button class="go" ${ready ? '' : 'disabled'}><svg class="i"><use href="#i-lock"/></svg>让 Miu 总结</button>
+    <details><summary>会发给 AI 的数据</summary><pre></pre></details>`;
+  box.querySelector('pre').textContent = JSON.stringify(aiPayload(M), null, 1);
+  const btn = box.querySelector('.go');
+  btn.onclick = async () => {
+    btn.disabled = true; btn.textContent = '正在想…';
+    try { box.querySelector('p').textContent = await window.MiuAI.summarize(aiPayload(M)); }
+    catch (e){ box.querySelector('p').textContent = '这次没能总结出来：' + (e.message || e) + '。稍后再点一次。'; }
+    btn.disabled = false; btn.textContent = '再总结一次';
+  };
+}
+
+/* ================= hover tooltips (one tooltip, mark = hit target) ================= */
+const tip = $('#tip');
+document.addEventListener('pointermove', e => {
+  const h = e.target.closest && e.target.closest('[data-tip]');
+  if (!h){ tip.style.display = 'none'; return; }
+  const [v, a, b] = h.dataset.tip.split('|');
+  tip.innerHTML = '<b></b><span></span>' + (b ? '<div style="margin-top:2px;color:var(--ink-soft)"></div>' : '');
+  tip.querySelector('b').textContent = v; tip.querySelector('span').textContent = a; if (b) tip.querySelector('div').textContent = b;
+  tip.style.display = 'block';
+  const r = tip.getBoundingClientRect();
+  tip.style.left = Math.min(innerWidth - r.width - 8, e.clientX + 14) + 'px';
+  tip.style.top = Math.max(8, e.clientY - r.height - 12) + 'px';
+});
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { view = t.dataset.view; render(); });
+let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 120); });
+
+if (window.MiuPixel) window.MiuPixel.mount(document.getElementById('miuHost'));
+render();
+})();
+</script>
+</body>
+</html>

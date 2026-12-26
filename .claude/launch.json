@@ -29,11 +29,8 @@
       "name": "miu-app",
       "runtimeExecutable": "/opt/anaconda3/bin/python3",
       "runtimeArgs": [
-        "-m",
-        "http.server",
-        "8420",
-        "--directory",
-        "/Users/milkteadad/Desktop/codexProjects/miuApp/app"
+        "/Users/milkteadad/Desktop/codexProjects/miuApp/app/serve.py",
+        "8420"
       ],
       "port": 8420
     }

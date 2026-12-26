@@ -1,0 +1,127 @@
+/* Miu's small window. Keep its typography and colours local to this view. */
+.mini-switch{display:flex;align-items:center;gap:6px;margin-right:14px;color:var(--ink-soft);font-size:14px;padding:7px 9px;border-radius:6px}
+.mini-switch:hover{background:var(--hair)}
+.mini-host{height:100%;display:grid;place-items:safe center;overflow:auto;background:#e2e6dc}
+.mini-card{
+  --sun:#e7a579;--far:#c0d2c7;--mist:#d1ded0;--hills:#a1bcae;--ridge:#739786;--pine:#385f52;
+  --water:#a5caca;--wood:#e7cba3;--edge:#b28c63;--sky:#e3eddf;--page:#fbf8ef;--accent:#34594b;
+  --text:#253f36;--quiet:#617267;--border:#dcded0;--seal:#b45742;--wash:#e9ecde;
+  --type:"Songti SC","Noto Serif SC","Shippori Mincho B1",serif;
+  width:min(100%,380px);color:var(--text);background:var(--page);position:relative;
+  font:14px/1.45 "PingFang SC",system-ui,sans-serif;isolation:isolate;container-type:inline-size;
+}
+.mini-host .mini-card{border-radius:20px;overflow:hidden;box-shadow:0 16px 54px #30413022,0 2px 5px #3041300e}
+.mini-card button{touch-action:manipulation}
+.mini-card button:focus-visible,.mini-task:focus-within,.mini-card input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mini-art{width:100%;position:relative;background:linear-gradient(var(--sky),#fff6de 62%);overflow:hidden;height:51cqw}
+.mini-print{position:absolute;inset:0;width:100%;height:100%}
+.mini-art:after{content:"";position:absolute;inset:0;opacity:.08;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 144 144' xmlns='http://www.w3.org/2000/svg' width='144' height='144'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23333' filter='url(%23n)' opacity='.92' d='M0 0h144v144H0z'/%3E%3C/svg%3E")}
+.mini-cat{position:absolute;width:34%;left:33%;bottom:7%;aspect-ratio:1;z-index:1}
+.mini-bar{display:flex;align-items:center;position:absolute;top:10px;left:6%;right:4%;gap:4px;color:var(--text)}
+.mini-brand{margin-right:auto;font:600 19px/1.2 var(--type);letter-spacing:.04em}
+.mini-brand span{font-size:15px;letter-spacing:.14em}
+.mini-bar button{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#fff9}
+.mini-bar button:hover{background:#fff}
+.mini-body{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 7% 17px}
+.mini-date{color:var(--quiet);font:500 13px/1.5 var(--type);letter-spacing:.12em}
+.mini-task{display:flex;gap:9px;align-items:center;justify-content:center;position:relative;padding:3px 9px;min-height:34px;max-width:100%;border-radius:6px}
+.mini-task:has(select:enabled):hover{background:var(--wash)}
+.mini-task svg{width:15px;flex:none}
+.mini-task select{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}
+.mini-task:has(select:disabled) svg,.mini-task select:disabled{display:none}
+.mini-task strong{font:500 19px/1.45 var(--hand);text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.mini-task .sample{width:24px;height:14px;transform:rotate(-6deg);background:var(--pat,none),var(--c,#d9b56c);flex:none}
+.mini-clock{font:500 clamp(36px,15cqw,57px)/1.06 "Shippori Mincho B1","Times New Roman",serif;letter-spacing:.035em;font-variant-numeric:tabular-nums;margin:-2px 0 3px}
+.mini-lengths{display:flex;justify-content:center;gap:1cqw;width:100%}
+.mini-lengths button{border-radius:6px;flex:1;min-height:34px;font-size:14px;color:var(--quiet);max-width:49px}
+.mini-lengths button:last-child{font-size:20px}
+.mini-lengths button:is(:hover,[aria-pressed=true]){background:var(--wash);color:var(--text)}
+.mini-lengths button[aria-pressed=true]{font-weight:600;box-shadow:inset 0 0 0 1px var(--border)}
+.mini-buttons{display:flex;gap:10px;width:100%;margin:3px 0 6px}
+.mini-buttons button{border-radius:9px;display:flex;align-items:center;justify-content:center;gap:7px;min-height:43px;font-size:15px}
+.mini-buttons button:hover{filter:brightness(1.1)}
+.mini-go{flex:1;background:var(--accent);color:#fffdf3}
+.mini-edit{min-width:30%;padding:0 8px;background:var(--wash);color:var(--text)}
+.mini-foot{display:flex;gap:7px;align-items:center;color:var(--quiet);font-size:13px;border-top:1px solid var(--border);padding-top:15px;width:100%;justify-content:center}
+.mini-foot b{font-weight:500;color:var(--text)}
+.mini-foot svg{color:var(--seal);transform:rotate(-12deg);margin-right:2px}
+.mini-info{font-size:13px;color:var(--seal);text-align:center}
+.mini-info:empty{display:none}
+.mini-name,.mini-range input{color:var(--text);background:transparent;border:0;border-bottom:1px solid var(--border);font:inherit;text-align:center;padding:5px;width:100%;min-width:0}
+.mini-range{display:flex;width:100%;align-items:center;justify-content:center;gap:6px;padding:14px 0}
+.mini-range label{font-size:13px;min-width:0;color:var(--quiet);text-align:center}
+.mini-range input{display:block;font-size:16px;padding:5px 0}
+.mini-card[data-phase=break] .mini-clock{color:var(--ridge)}
+body.floating .mini-float{display:none}
+@media(max-width:470px){
+  .mini-host{background:#fbf8ef;align-items:start}
+  .mini-host .mini-card{width:100%;border-radius:0;box-shadow:none;max-width:470px}
+  .mini-host .mini-art{max-height:min(225px,34vh);min-height:128px}
+  .mini-host .mini-cat{width:min(34%,23vh);min-width:84px;left:50%;transform:translateX(-50%)}
+}
+@media(max-height:535px){
+  .mini-host .mini-body{gap:7px;padding:11px 7%}
+  .mini-host .mini-foot{padding-top:9px}
+  .mini-host .mini-clock{font-size:40px}
+  .mini-host .mini-art{height:135px}
+  .mini-host .mini-cat{width:88px;left:50%;transform:translateX(-50%)}
+}
+@media(max-height:385px){
+  .mini-host .mini-art{height:74px;min-height:74px}
+  .mini-host .mini-cat{width:70px;min-width:0;bottom:0}
+  .mini-host .mini-date{display:none}
+}
+@media(max-width:700px){
+  .app{grid-template:54px auto minmax(0,1fr)/minmax(0,1fr)}
+  .app header{height:54px;padding:0 6px;gap:0}
+  .app .noren{zoom:.75}
+  .app .mini-switch{margin-right:2px;padding:6px}
+  .app .right{display:none}
+  .app .left{grid-area:2/1;border:0;border-bottom:1px solid var(--hair);flex-direction:row;overflow:auto;min-height:52px;align-items:center}
+  .app :is(.picker,.rack,.pile){flex:0 0 auto;flex-direction:row;padding:7px 8px;gap:8px;align-items:center}
+  .app .roll{border:0}
+  .app .roll .strip{width:auto;min-width:42px;max-width:155px}
+  .app .roll.add .strip{border-left:1px dashed var(--ink-faint)}
+  .app .pile{display:flex;border:0}
+  .app .pile .note{min-height:30px;padding:4px 9px;max-width:140px;white-space:nowrap;overflow:hidden}
+  .app .center-col{grid-area:3/1;min-width:0;flex-direction:column}
+  .app .top1{padding:10px}
+  .app .tl-wrap{padding-right:10px}
+  .app .tabs{order:-1;flex-direction:row;width:100%;padding:0 10px;gap:12px;border:0;border-bottom:1px solid var(--hair)}
+  .app .tab{width:auto;flex:1;height:36px;padding:0;background:none;color:var(--ink-soft)}
+  .app .tab::before{display:none}
+  .app .tab[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px var(--ai)}
+  .app .wk-head,.app .wk-body{min-width:336px}
+  .app .sum-page{min-width:0}
+  .app .scard{min-width:440px}
+  .pop{max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto}
+  .pop .row{gap:4px}
+  .pop .chips{display:flex;flex-wrap:wrap}
+  .roll,.note{touch-action:pan-x}
+}
+@media(max-width:355px){.mini-switch svg{display:none}.app .nav,.app .hbtn,.app .today-btn{width:27px}}
+
+/* Alternate stationery for the design studies and companion. */
+.theme-shop.mini-card{
+  --sun:#efb16a;--far:#d6ce9f;--mist:#dbd9ae;--hills:#a9b883;--ridge:#96a56f;--pine:#677e4b;
+  --water:#c8cc98;--wood:#cb945e;--edge:#935629;--sky:#fff2ce;--page:#fff4df;--accent:#96512e;
+  --text:#563724;--quiet:#795943;--border:#dfc7a2;--wash:#f4dfba;--type:var(--hand);
+  background:linear-gradient(#fff4dfdb,#fff4dfdb),repeating-linear-gradient(90deg,#b67453 0 8px,transparent 8px 16px),repeating-linear-gradient(#b67453 0 8px,#fff9ee 8px 16px);
+}
+.theme-shop .mini-body{background:var(--page);margin:9px;border:1px dashed #dbc2a2;padding:14px 5%}
+.theme-shop .mini-buttons button{border-radius:22px}
+.theme-shop .mini-brand,.theme-shop .mini-date{background:#fff3d7;padding:4px 9px;transform:rotate(-2deg)}
+.theme-shop .mini-clock{font-family:Georgia,serif;font-size:13cqw}
+.theme-paper.mini-card{
+  --sun:#f3e1cc;--sky:#fffef9;--wood:#eeeade;--edge:#e2d9bf;--page:#fffef9;--accent:#373d39;
+  --text:#333a35;--quiet:#656d65;--border:#e2e3db;--wash:#f0f0ea;--seal:#ab4736;
+}
+.theme-paper .mini-art{background:var(--page)}
+.theme-paper .mini-body{gap:14px}
+.theme-paper .mini-brand{font-weight:400;letter-spacing:.13em}
+.theme-paper .mini-task strong{font-family:var(--type)}
+.theme-paper .mini-task .sample{width:8px;height:8px;border-radius:50%;background:var(--seal)}
+.theme-paper .mini-buttons button{border-radius:2px}
+.theme-paper .mini-lengths button[aria-pressed=true]{border-radius:0;background:none;box-shadow:inset 0 -1px var(--seal)}
+.theme-paper .mini-clock{font-family:"Times New Roman",serif;font-weight:400}
+@media(max-width:470px){.mini-host:has(.mini-card){background:var(--mini-bg,#fbf8ef)}.mini-host:has(.theme-paper){--mini-bg:#fffef9}.mini-host:has(.theme-shop){--mini-bg:#fff4df}}
